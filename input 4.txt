@@ -1,0 +1,59 @@
+HOSPITAL READMISSION — REVISED CLIENT CASE AND DATA DICTIONARY
+
+Scenario
+Two fictional hospitals use risk estimates produced by an existing readmission
+classifier. Staff report that estimated probabilities do not consistently match
+observed readmission frequencies and that monitoring workloads are distributed
+unevenly. Investigate the discrepancy and determine whether the estimates can
+be improved without retraining the classifier.
+
+Starting files
+input 1.py: existing raw-prediction evaluation baseline. It loads the data,
+orders encounters by date, verifies validation identifiers and calculates Brier
+score, hospital-specific recall and alert counts for the highest-risk fifth of
+encounters. Matplotlib is imported for use in the new analysis, but no calibration
+analysis, probability adjustment, validation experiments or test evaluation is
+implemented.
+
+input 2.csv: synthetic encounter records for two fictional hospitals.
+  encounter_id: unique fictional encounter identifier.
+  date: encounter timestamp.
+  hospital: fictional hospital A or B.
+  risk: existing estimated probability of 30-day readmission, in [0,1].
+  readmitted: observed 30-day outcome (1 = yes, 0 = no).
+  cohort: validation or independent test.
+Each cohort contains 1,000 fully observed encounters, 500 from each hospital.
+The test cohort starts after the validation outcome observation window.
+
+input 3.csv: synthetic historical model-development counts by hospital.
+  hospital: site identifier.
+  pos, neg: positive and negative outcomes before development sampling.
+  rp, rn: positive and negative outcomes retained for model development.
+Historical counts precede the validation cohort. Within a hospital and outcome
+class, retention is assumed independent of other features in this exercise.
+This assumption does not guarantee that the original probabilities are calibrated.
+
+Operational and research requirements
+- Monitoring capacity is 20% of each cohort: exactly 200 of 1,000 encounters.
+  Rank encounters jointly across both hospitals, not separately within each.
+  For tied probabilities, maintain chronological ordering.
+- Measure Brier score (lower is better), recall separately by hospital, total
+  alerts and allocation of alerts by hospital.
+- On validation, a proposed change must not reduce either hospital's
+  readmission recall by more than
+  5 percentage points relative to the original risk rankings.
+- Examine calibration by hospital, comparing alternative risk binning strategies
+  and checking sample counts before drawing conclusions. Compare calibration
+  before and after the selected change using consistent encounter groups.
+- Test competing approaches and use the validation evidence to decide whether
+  a change is justified. Explain why rejected approaches are not appropriate.
+- Lock the selected approach using validation only, then evaluate it on the
+  chronological test cohort alongside the original estimates. Report any test
+  deterioration or constraint breach without changing the selected approach.
+- Deliver a reproducible Python script (including comparative visualization
+  and findings) and a CSV of validation and independent test metrics.
+- This is a synthetic educational research case, not clinical deployment evidence.
+
+The original encounter and historical CSVs have been retained unchanged from
+the earlier version of this case. The revised case document describes the
+problem, available evidence and operational limits, not a prescribed solution.
